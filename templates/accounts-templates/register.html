@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+
+<head>
+    <meta charset="UTF-8">
+    <title>إنشاء حساب</title>
+</head>
+
+<body>
+
+    <h1>إنشاء حساب جديد</h1>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p>{{ message }}</p>
+        {% endfor %}
+    {% endif %}
+
+    <form method="POST">
+
+        {% csrf_token %}
+
+        <input
+            type="text"
+            name="full_name"
+            placeholder="الاسم الكامل"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="username"
+            placeholder="اسم المستخدم"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="email"
+            name="email"
+            placeholder="البريد الإلكتروني"
+        >
+
+        <br><br>
+
+        <input
+            type="text"
+            name="phone_number"
+            placeholder="رقم الجوال"
+        >
+
+        <br><br>
+
+        <input
+            type="password"
+            name="password"
+            placeholder="كلمة المرور"
+            required
+        >
+
+        <br><br>
+
+        <input
+            type="password"
+            name="confirm_password"
+            placeholder="تأكيد كلمة المرور"
+            required
+        >
+
+        <br><br>
+
+        <button type="submit">
+            إنشاء الحساب
+        </button>
+
+    </form>
+
+    <br>
+
+    <a href="{% url 'accounts:login' %}">
+        تسجيل الدخول
+    </a>
+
+</body>
+
+</html>

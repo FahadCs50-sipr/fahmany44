@@ -3,6 +3,20 @@ from django.db import models
 
 
 class User(AbstractUser):
+    email = models.EmailField(
+        blank=True,
+        verbose_name='البريد الإلكتروني'
+    )
+    first_name = models.CharField(
+        max_length=150,
+        blank=True,
+        verbose_name='الاسم الأول'
+    )
+    last_name = models.CharField(
+        max_length=150,
+        blank=True,
+        verbose_name='اسم العائلة'
+    )
     phone_number = models.CharField(
         max_length=20,
         blank=True,
@@ -30,7 +44,7 @@ class CustomerProfile(models.Model):
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name='تاريخ الإنشاء'
+        verbose_name='تاريخ إنشاء ملف العميل'
     )
 
     class Meta:

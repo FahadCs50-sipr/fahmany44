@@ -1,4 +1,6 @@
+from decimal import Decimal
 from django.conf import settings
+from django.core.validators import MinValueValidator
 from django.db import models
 from catalog.models import Product
 
@@ -12,11 +14,11 @@ class Cart(models.Model):
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name='تاريخ الإنشاء'
+        verbose_name='تاريخ إنشاء السلة'
     )
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name='آخر تحديث'
+        verbose_name='آخر تحديث للسلة'
     )
 
     class Meta:
@@ -24,7 +26,7 @@ class Cart(models.Model):
         verbose_name_plural = 'السلات'
 
     def __str__(self):
-        return f'سلة {self.user}'
+        return f'سلة المستخدم: {self.user}'
 
     @property
     def total_price(self):
@@ -85,7 +87,8 @@ class Order(models.Model):
     total_amount = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        default=0,
+        default=Decimal('0.00'),
+        validators=[MinValueValidator(Decimal('0.00'))],
         verbose_name='إجمالي الطلب'
     )
     shipping_city = models.CharField(
@@ -98,7 +101,7 @@ class Order(models.Model):
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name='تاريخ الطلب'
+        verbose_name='تاريخ إنشاء الطلب'
     )
 
     class Meta:
@@ -130,6 +133,7 @@ class OrderItem(models.Model):
     price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
+        validators=[MinValueValidator(Decimal('0.00'))],
         verbose_name='السعر وقت الطلب'
     )
     quantity = models.PositiveIntegerField(
@@ -175,7 +179,7 @@ class Payment(models.Model):
     transaction_id = models.CharField(
         max_length=150,
         blank=True,
-        verbose_name='رقم العملية'
+        verbose_name='رقم عملية الدفع'
     )
     paid_at = models.DateTimeField(
         null=True,
@@ -188,7 +192,7 @@ class Payment(models.Model):
         verbose_name_plural = 'المدفوعات'
 
     def __str__(self):
-        return f'دفع الطلب {self.order.id}'
+        return f'دفع الطلب رقم {self.order.id}'
 
 
 class Shipment(models.Model):
@@ -224,4 +228,4 @@ class Shipment(models.Model):
         verbose_name_plural = 'الشحنات'
 
     def __str__(self):
-        return f'شحنة الطلب {self.order.id}'
+        return f'شحنة الطلب رقم {self.order.id}'

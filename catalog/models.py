@@ -1,3 +1,7 @@
+from decimal import Decimal
+
+from cloudinary.models import CloudinaryField
+from django.core.validators import MinValueValidator
 from django.db import models
 
 
@@ -14,7 +18,7 @@ class Category(models.Model):
     )
     description = models.TextField(
         blank=True,
-        verbose_name='الوصف'
+        verbose_name='وصف التصنيف'
     )
     is_active = models.BooleanField(
         default=True,
@@ -24,6 +28,7 @@ class Category(models.Model):
     class Meta:
         verbose_name = 'تصنيف'
         verbose_name_plural = 'التصنيفات'
+        ordering = ['name']
 
     def __str__(self):
         return self.name
@@ -51,13 +56,15 @@ class Product(models.Model):
     price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
-        verbose_name='السعر'
+        validators=[MinValueValidator(Decimal('0.00'))],
+        verbose_name='السعر الأساسي'
     )
     discount_price = models.DecimalField(
         max_digits=10,
         decimal_places=2,
         null=True,
         blank=True,
+        validators=[MinValueValidator(Decimal('0.00'))],
         verbose_name='سعر الخصم'
     )
     is_active = models.BooleanField(
@@ -66,16 +73,17 @@ class Product(models.Model):
     )
     created_at = models.DateTimeField(
         auto_now_add=True,
-        verbose_name='تاريخ الإضافة'
+        verbose_name='تاريخ إضافة المنتج'
     )
     updated_at = models.DateTimeField(
         auto_now=True,
-        verbose_name='آخر تحديث'
+        verbose_name='آخر تحديث للمنتج'
     )
 
     class Meta:
         verbose_name = 'منتج'
         verbose_name_plural = 'المنتجات'
+        ordering = ['-created_at']
 
     def __str__(self):
         return self.name
@@ -92,18 +100,22 @@ class ProductImage(models.Model):
         related_name='images',
         verbose_name='المنتج'
     )
-    image = models.ImageField(
-        upload_to='products/',
-        verbose_name='الصورة'
+
+    # صورة المنتج محفوظة في Cloudinary
+    image = CloudinaryField(
+        'صورة المنتج',
+        folder='products',
+        resource_type='image'
     )
+
     alt_text = models.CharField(
         max_length=150,
         blank=True,
-        verbose_name='النص البديل'
+        verbose_name='النص البديل للصورة'
     )
     is_main = models.BooleanField(
         default=False,
-        verbose_name='الصورة الرئيسية'
+        verbose_name='صورة رئيسية'
     )
 
     class Meta:
@@ -111,7 +123,7 @@ class ProductImage(models.Model):
         verbose_name_plural = 'صور المنتجات'
 
     def __str__(self):
-        return self.product.name
+        return f'صورة المنتج: {self.product.name}'
 
 
 class Stock(models.Model):
@@ -123,7 +135,7 @@ class Stock(models.Model):
     )
     quantity = models.PositiveIntegerField(
         default=0,
-        verbose_name='الكمية'
+        verbose_name='الكمية المتوفرة'
     )
 
     class Meta:
@@ -131,4 +143,4 @@ class Stock(models.Model):
         verbose_name_plural = 'المخزون'
 
     def __str__(self):
-        return f'{self.product.name} - {self.quantity}'
+        return f'{self.product.name} - الكمية: {self.quantity}'
